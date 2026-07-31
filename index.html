@@ -885,7 +885,7 @@
             try {
                 const cfgResp = await fetch('/app_config');
                 const cfg = await cfgResp.json();
-                document.getElementById('resolution').value = cfg.low_vram ? '1024' : '1536';
+                document.getElementById('resolution').value = '1536';
             } catch (e) {
                 document.getElementById('resolution').value = '1536';
             }
