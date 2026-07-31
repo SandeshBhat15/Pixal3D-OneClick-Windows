@@ -1,7 +1,7 @@
 @echo off
 title Pixal3D Windows 1-Click Installer & Launcher
 echo ======================================================================
-echo    Pixal3D Windows 1-Click Installer & Studio (12GB VRAM Optimized)
+echo    Pixal3D Windows 1-Click Installer & Web Studio Launcher
 echo ======================================================================
 echo.
 
@@ -14,7 +14,6 @@ set HF_CACHE=%WORK_DIR%hf_cache
 
 set PIP_CACHE_DIR=%PIP_CACHE%
 set HF_HOME=%HF_CACHE%
-set LOW_VRAM=1
 set ATTN_BACKEND=sdpa
 set OPENCV_IO_ENABLE_OPENEXR=1
 set PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
@@ -79,9 +78,22 @@ if %errorlevel% neq 0 (
 )
 
 echo [4/5] Environment is ready!
-echo [5/5] Starting Pixal3D Web Studio on http://localhost:7860 ...
 echo.
+echo ======================================================================
+echo Select GPU Mode:
+echo   [1] Low-VRAM Mode  (Recommended for 8GB - 12GB GPUs like RTX 3060)
+echo   [2] High-VRAM Mode (Recommended for 16GB - 24GB+ GPUs for max speed)
+echo ======================================================================
+set /p VRAM_CHOICE="Enter choice (1 or 2, default=1): "
 
-"%PYTHON_BIN%" app.py --low_vram
+if "%VRAM_CHOICE%"=="2" (
+    echo Launching in High-VRAM Mode (Max Performance)...
+    set LOW_VRAM=0
+    "%PYTHON_BIN%" app.py
+) else (
+    echo Launching in Low-VRAM Mode (12GB Optimized)...
+    set LOW_VRAM=1
+    "%PYTHON_BIN%" app.py --low_vram
+)
 
 pause

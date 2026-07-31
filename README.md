@@ -1,8 +1,8 @@
-# Pixal3D — 1-Click Windows Studio (12GB VRAM)
+# Pixal3D — 1-Click Windows Studio
 
 **Convert single 2D images into high-fidelity 3D models (.GLB) with 1-click setup on Windows.**
 
-Optimized for NVIDIA GPUs with 12GB VRAM (RTX 3060 / 4060 / 4070 series).
+Supports both **Low-VRAM GPUs** (8GB - 12GB like RTX 3060) and **High-VRAM GPUs** (16GB - 24GB+ like RTX 3090 / 4080 / 4090).
 
 ---
 
@@ -10,7 +10,7 @@ Optimized for NVIDIA GPUs with 12GB VRAM (RTX 3060 / 4060 / 4070 series).
 
 ### Prerequisites
 - **OS**: Windows 10 or Windows 11 (64-bit)
-- **GPU**: NVIDIA GPU with 12GB+ VRAM
+- **GPU**: NVIDIA GPU (8GB, 12GB, 16GB, or 24GB+ VRAM)
 - **Python**: Python 3.10, 3.11, or 3.12 ([Download Python](https://www.python.org/downloads/))
 - **Git**: Installed ([Download Git](https://git-scm.com/downloads))
 
@@ -26,10 +26,17 @@ Optimized for NVIDIA GPUs with 12GB VRAM (RTX 3060 / 4060 / 4070 series).
 
 2. Double-click **`install_and_run_windows.bat`**.
 
-   *The installer automatically sets up Python, installs CUDA backends (`spconv`, `natten`, `flex_gemm`, `o_voxel`, `cumesh`, `nvdiffrast`), applies Windows C++ patches, and launches the studio.*
+   *The installer automatically sets up Python, compiles CUDA backends (`spconv`, `natten`, `flex_gemm`, `o_voxel`, `cumesh`, `nvdiffrast`), applies Windows C++ patches, and lets you choose between Low-VRAM (12GB) and High-VRAM (24GB+) modes.*
 
 3. Open your web browser to:
    👉 **`http://localhost:7860/`**
+
+---
+
+## 🎛️ VRAM Launch Options
+
+- **`start_pixal3d.bat`**: Launches in **Low-VRAM Mode** (8GB - 12GB VRAM cards like RTX 3060 / 4060). Loads model stages on demand to avoid OOM.
+- **`start_pixal3d_high_vram.bat`**: Launches in **High-VRAM Mode** (16GB - 24GB+ VRAM cards like RTX 3090 / 4080 / 4090 / RTX 6000). Keeps all models loaded simultaneously in memory for maximum generation speed and ultra-high resolution (1536).
 
 ---
 
