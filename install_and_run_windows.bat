@@ -16,6 +16,7 @@ set PIP_CACHE_DIR=%PIP_CACHE%
 set HF_HOME=%HF_CACHE%
 set LOW_VRAM=1
 set ATTN_BACKEND=sdpa
+set OPENCV_IO_ENABLE_OPENEXR=1
 set PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
 
 :: 1. Check Python

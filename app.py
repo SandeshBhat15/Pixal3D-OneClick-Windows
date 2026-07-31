@@ -1,4 +1,5 @@
 import os
+os.environ['OPENCV_IO_ENABLE_OPENEXR'] = '1'
 import subprocess
 import argparse
 import math
