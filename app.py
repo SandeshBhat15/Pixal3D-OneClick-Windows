@@ -30,7 +30,17 @@ os.environ.setdefault("ATTN_BACKEND", "flash_attn")
 os.environ["FLEX_GEMM_AUTOTUNE_CACHE_PATH"] = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'autotune_cache.json')
 os.environ["FLEX_GEMM_AUTOTUNER_VERBOSE"] = '1'
 
-import spaces
+try:
+    import spaces
+except ImportError:
+    class spaces:
+        @staticmethod
+        def GPU(func=None, duration=None):
+            if func is not None:
+                return func
+            def decorator(f):
+                return f
+            return decorator
 from gradio import Server
 from gradio.data_classes import FileData
 from fastapi.responses import HTMLResponse
@@ -556,4 +566,4 @@ if __name__ == "__main__":
     # Pre-initialize models before launching the server
     init_models()
     
-    app.launch(show_error=True, share=True)
+    app.launch(show_error=True, server_name="0.0.0.0", server_port=7860, share=False)
