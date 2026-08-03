@@ -206,10 +206,29 @@ def init_models():
         print("[EnvMap] Loading environment maps...")
         _base = os.path.dirname(os.path.abspath(__file__))
         _envmap_device = 'cpu' if LOW_VRAM else 'cuda'
+        def _load_exr(rel_path):
+            abs_path = os.path.join(_base, rel_path)
+            try:
+                import OpenEXR, Imath
+                exr_file = OpenEXR.InputFile(abs_path)
+                dw = exr_file.header()['dataWindow']
+                w, h = dw.max.x - dw.min.x + 1, dw.max.y - dw.min.y + 1
+                FLOAT = Imath.PixelType(Imath.PixelType.FLOAT)
+                channels = exr_file.channels(['R', 'G', 'B'], FLOAT)
+                r = np.frombuffer(channels[0], dtype=np.float32).reshape(h, w)
+                g = np.frombuffer(channels[1], dtype=np.float32).reshape(h, w)
+                b = np.frombuffer(channels[2], dtype=np.float32).reshape(h, w)
+                return np.stack([r, g, b], axis=-1)
+            except Exception:
+                img = cv2.imread(abs_path, cv2.IMREAD_UNCHANGED)
+                if img is None:
+                    raise RuntimeError(f"Failed to read EXR file at {abs_path}")
+                return cv2.cvtColor(img, cv2.COLOR_BGR2RGB)
+
         envmap = {
-            'forest': EnvMap(torch.tensor(cv2.cvtColor(cv2.imread(os.path.join(_base, 'assets/hdri/forest.exr'), cv2.IMREAD_UNCHANGED), cv2.COLOR_BGR2RGB), dtype=torch.float32, device=_envmap_device)),
-            'sunset': EnvMap(torch.tensor(cv2.cvtColor(cv2.imread(os.path.join(_base, 'assets/hdri/sunset.exr'), cv2.IMREAD_UNCHANGED), cv2.COLOR_BGR2RGB), dtype=torch.float32, device=_envmap_device)),
-            'courtyard': EnvMap(torch.tensor(cv2.cvtColor(cv2.imread(os.path.join(_base, 'assets/hdri/courtyard.exr'), cv2.IMREAD_UNCHANGED), cv2.COLOR_BGR2RGB), dtype=torch.float32, device=_envmap_device)),
+            'forest': EnvMap(torch.tensor(_load_exr('assets/hdri/forest.exr'), dtype=torch.float32, device=_envmap_device)),
+            'sunset': EnvMap(torch.tensor(_load_exr('assets/hdri/sunset.exr'), dtype=torch.float32, device=_envmap_device)),
+            'courtyard': EnvMap(torch.tensor(_load_exr('assets/hdri/courtyard.exr'), dtype=torch.float32, device=_envmap_device)),
         }
 
 # ============================================================================
