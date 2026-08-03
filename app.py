@@ -42,6 +42,21 @@ except ImportError:
             def decorator(f):
                 return f
             return decorator
+
+# Patch safehttpx to allow localhost (Gradio SSRF protection blocks 127.0.0.1 on Windows)
+try:
+    import safehttpx as _shx
+    _orig_validate = _shx.async_validate_url
+    async def _allow_localhost(url, *args, **kwargs):
+        from urllib.parse import urlparse
+        h = urlparse(str(url)).hostname
+        if h in ("127.0.0.1", "localhost", "0.0.0.0", "::1"):
+            return url
+        return await _orig_validate(url, *args, **kwargs)
+    _shx.async_validate_url = _allow_localhost
+except Exception:
+    pass
+
 from gradio import Server
 from gradio.data_classes import FileData
 from fastapi.responses import HTMLResponse
